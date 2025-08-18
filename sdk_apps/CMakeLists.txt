@@ -263,7 +263,7 @@ build_app(doomgeneric
 # Diagnostic apps
 #
 
-build_app(hardware_test
+build_app(hardware_test PREINSTALL
     SOURCES
      thirdparty/microui.c
      test_badge.c
@@ -306,7 +306,7 @@ build_app(framebuffer_test
      framebuffer_test_a.c
 )
 
-build_app(hello PREINSTALL
+build_app(hello
     SOURCES 
      main.c
 )
