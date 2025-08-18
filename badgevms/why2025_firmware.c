@@ -30,6 +30,7 @@
 #include "drivers/badgevms_i2c_bus.h"
 #include "drivers/bosch_bmi270.h"
 #include "drivers/fatfs.h"
+#include "drivers/i2s.h"
 #include "drivers/socket.h"
 #include "drivers/st7703.h"
 #include "drivers/tca8418.h"
@@ -162,6 +163,11 @@ int app_main(void) {
     if (!device_register("ORIENTATION0", bosch_bmi270_sensor_create())) {
         ESP_LOGE(TAG, "Failed to initialize ORIENTATION0 driver");
         // invalidate_ota_partition();
+    }
+
+    if (!device_register("I2S", i2s_create("I2S"))) {
+	ESP_LOGE(TAG, "Failed to initialize I2S driver");
+	invalidate_ota_partition();
     }
 
     if (!compositor_init("PANEL0", "KEYBOARD0")) {
