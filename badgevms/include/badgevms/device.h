@@ -103,4 +103,8 @@ typedef struct {
     int (*_get_orientation_degrees)(void *dev);
 } orientation_device_t;
 
+typedef struct {
+    device_t device;
+} i2s_device_t;
+
 device_t *device_get(char const *name);
