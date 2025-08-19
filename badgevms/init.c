@@ -402,33 +402,20 @@ void run_init(void) {
 
     printf("Entering main supervision loop...\n");
 
-    time_t last_printed = time(NULL);
+    bool should_print_free_ram = false;
     while (1) {
         time_t current_time = time(NULL);
 
-        if (current_time - last_printed > 5) {
-            size_t free_ram = heap_caps_get_free_size(MALLOC_CAP_DEFAULT);
-            printf(
-                "Init: Free main memory: %zi, free PSRAM pages: %zi/%zi, free framebuffer pages: %zi/%zi running "
-                "processes %lu\n",
-                free_ram,
-                get_free_psram_pages(),
-                get_total_psram_pages(),
-                get_free_framebuffer_pages(),
-                get_total_framebuffer_pages(),
-                get_num_tasks()
-            );
-            last_printed = current_time;
-        }
-
         for (size_t i = 0; i < config.count; ++i) {
             startup_app_t *app = &config.apps[i];
-            maybe_start_app(app, nvs_handle, boot_time, current_time);
+            const bool started = maybe_start_app(app, nvs_handle, boot_time, current_time);
+            should_print_free_ram |= started;
         }
 
         // Wait for processes to end
         pid_t c = wait(false, 1000);
         if (c != -1) {
+            should_print_free_ram = true;
             for (size_t i = 0; i < config.count; ++i) {
                 startup_app_t *app = &config.apps[i];
 
@@ -464,6 +451,18 @@ void run_init(void) {
                     }
                 }
             }
+        }
+
+        if (should_print_free_ram) {
+            printf(
+                "Init: Free main memory: %zi, free PSRAM pages: %zi/%zi, free framebuffer pages: %zi/%zi running "
+                "processes %lu\n",
+                heap_caps_get_free_size(MALLOC_CAP_DEFAULT),
+                get_free_psram_pages(), get_total_psram_pages(),
+                get_free_framebuffer_pages(), get_total_framebuffer_pages(),
+                get_num_tasks()
+            );
+            should_print_free_ram = false;
         }
     }
 }
