@@ -347,6 +347,7 @@ build_app(wifi_test
 build_app(audio_test PREINSTALL
     SOURCES
      main.c
+     mario.h
 )
 
 get_property(SDK_APP_ELFS GLOBAL PROPERTY SDK_APP_ELFS)

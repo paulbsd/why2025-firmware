@@ -1,10 +1,10 @@
 #include <stdio.h>
 #include "badgevms/device.h"
-
-unsigned int buf[128];
+#include "mario.h"
 
 
 int main(int argc, char *argv[]) {
+    ssize_t cnt;
     device_t *i2s_dev = device_get("I2S");
     if (!i2s_dev) {
         printf("I2S not found\n");
@@ -17,8 +17,8 @@ int main(int argc, char *argv[]) {
         return -1;
     }
 
-    ssize_t cnt = i2s_dev->_write(i2s_dev, fd, &buf, sizeof(buf));
-    printf("Written %zu", cnt);
+    cnt = i2s_dev->_write(i2s_dev, fd, mario, sizeof(mario));
+    printf("Written %zu\n", cnt);
 
     i2s_dev->_close(i2s_dev, fd);
     return 0;
