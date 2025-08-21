@@ -317,7 +317,7 @@ build_app(framebuffer_test
      framebuffer_test_a.c
 )
 
-build_app(hello
+build_app(hello PREINSTALL
     SOURCES 
      main.c
 )
