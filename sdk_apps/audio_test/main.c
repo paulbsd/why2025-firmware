@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include "badgevms/device.h"
-#include "mario.h"
 
 #include <fcntl.h>
 #include <dirent.h>
