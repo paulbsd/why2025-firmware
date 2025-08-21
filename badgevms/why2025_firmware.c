@@ -29,6 +29,7 @@
 #include "device_private.h"
 #include "drivers/badgevms_i2c_bus.h"
 #include "drivers/bosch_bmi270.h"
+#include "drivers/bosch_bme690.h"
 #include "drivers/fatfs.h"
 #include "drivers/i2s.h"
 #include "drivers/socket.h"
@@ -168,6 +169,11 @@ int app_main(void) {
     if (!device_register("I2S", i2s_create("I2S"))) {
 	ESP_LOGE(TAG, "Failed to initialize I2S driver");
 	invalidate_ota_partition();
+    }
+
+    if (!device_register("GAS0", bosch_bme690_sensor_create())) {
+        ESP_LOGE(TAG, "Failed to initialize GAS0 driver");
+        // invalidate_ota_partition();
     }
 
     if (!compositor_init("PANEL0", "KEYBOARD0")) {
