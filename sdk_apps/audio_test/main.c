@@ -11,15 +11,7 @@ int main(int argc, char *argv[]) {
         return -1;
     }
 
-    int fd = i2s_dev->_open(i2s_dev, NULL, 0, 0);
-    if (fd < 0) {
-        printf("Open error %d\n", fd);
-        return -1;
-    }
-
-    cnt = i2s_dev->_write(i2s_dev, fd, mario, sizeof(mario));
+    cnt = i2s_dev->_write(i2s_dev, 0, mario, sizeof(mario));
     printf("Written %zu\n", cnt);
-
-    i2s_dev->_close(i2s_dev, fd);
     return 0;
 }
