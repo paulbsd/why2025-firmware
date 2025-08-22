@@ -47,7 +47,6 @@ void play_wav(int wav_fd, device_t *i2s_dev) {
 
     ssize_t ofs = lseek(wav_fd, 44, SEEK_SET);
     printf("Seek ofs = %d\n", ofs);
-    free(buf);
 
     ofs = read(wav_fd, buf, sizeof(int16_t)*AUDIO_BUF);
     while (ofs > 0) {
@@ -55,6 +54,7 @@ void play_wav(int wav_fd, device_t *i2s_dev) {
 	ofs = read(wav_fd, buf, sizeof(int16_t)*AUDIO_BUF);
     }
     close(wav_fd);
+    free(buf);
 }
 
 
