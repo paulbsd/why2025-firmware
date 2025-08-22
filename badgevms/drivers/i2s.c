@@ -17,6 +17,7 @@
 #include "i2s.h"
 
 #include "esp_log.h"
+#include "esp_err.h"
 #include "badgevms/device.h"
 
 #include "driver/i2s_std.h"
@@ -43,7 +44,11 @@ static ssize_t i2s_write(void *dev, int fd, void const *buf, size_t count) {
 	return 0;
     }
     size_t written = 0;
-    i2s_channel_write(i2s_dev->channel, buf, count, &written, I2S_WRITE_TIMEOUT_MS);
+    esp_err_t err = i2s_channel_write(i2s_dev->channel, buf, count, &written, I2S_WRITE_TIMEOUT_MS);
+    if (err != ESP_OK) {
+	ESP_LOGW(TAG, "write error: %s", esp_err_to_name(err));
+	return -1;
+    }
     return (ssize_t)written;
 }
 
@@ -65,6 +70,7 @@ static void i2s_destroy(void *dev) {
 device_t *i2s_create(char const *name) {
     ESP_LOGW(TAG, "Initializing the I2S device");
 
+    esp_err_t     err;
     i2s_device_t *dev = calloc(1, sizeof(i2s_device_t));
     device_t	 *base_dev = (device_t*)dev;
 
@@ -74,10 +80,15 @@ device_t *i2s_create(char const *name) {
     base_dev->_destroy = i2s_destroy;
 
     // i2s channel initialization
-    i2s_chan_handle_t channel;
+    i2s_chan_handle_t channel = NULL;
     i2s_chan_config_t chan_cfg = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
     chan_cfg.auto_clear = true;
-    i2s_new_channel(&chan_cfg, &channel, NULL);
+    err = i2s_new_channel(&chan_cfg, &channel, NULL);
+    if (err != ESP_OK) {
+	ESP_LOGW(TAG, "Channel creation error: %s", esp_err_to_name(err));
+	free(dev);
+	return NULL;
+    }
 
     i2s_std_config_t std_tx_cfg = {
         .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(I2S_SAMPLE_HZ),
@@ -95,16 +106,16 @@ device_t *i2s_create(char const *name) {
             },
         },
     };
-    esp_err_t res = i2s_channel_init_std_mode(channel, &std_tx_cfg);
-    if (res != ESP_OK) {
-        ESP_LOGW(TAG, "Channel init error = %d", res);
+    err = i2s_channel_init_std_mode(channel, &std_tx_cfg);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "Channel init error: %s", esp_err_to_name(err));
         i2s_del_channel(channel);
 	free(dev);
         return NULL;
     }
-    res = i2s_channel_enable(channel);
-    if (res != ESP_OK) {
-        ESP_LOGW(TAG, "Channel enable error = %d", res);
+    err = i2s_channel_enable(channel);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "Channel enable error: %s", esp_err_to_name(err));
         i2s_del_channel(channel);
 	free(dev);
         return NULL;
