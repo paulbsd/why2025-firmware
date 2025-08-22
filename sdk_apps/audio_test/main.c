@@ -66,7 +66,7 @@ int main(int argc, char *argv[]) {
         return -1;
     }
 
-    int i2s_fd = i2s_dev->_open(i2s_dev, NULL, 16000, 2);
+    int i2s_fd = i2s_dev->_open(i2s_dev, NULL, 16000, 1);
     if (i2s_fd < 0) {
 	printf("Error opening I2S cahnnel");
 	return -1;
