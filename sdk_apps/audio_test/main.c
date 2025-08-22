@@ -42,7 +42,7 @@ static void list_wav_dir() {
 }
 
 
-void play_wav(int wav_fd, device_t *i2s_dev) {
+void play_wav(int wav_fd, device_t *i2s_dev, int i2s_fd) {
     int16_t *buf = calloc(AUDIO_BUF, sizeof(int16_t));
 
     ssize_t ofs = lseek(wav_fd, 44, SEEK_SET);
@@ -50,7 +50,7 @@ void play_wav(int wav_fd, device_t *i2s_dev) {
 
     ofs = read(wav_fd, buf, sizeof(int16_t)*AUDIO_BUF);
     while (ofs > 0) {
-	ofs = i2s_dev->_write(i2s_dev, 0, buf, ofs);
+	ofs = i2s_dev->_write(i2s_dev, i2s_fd, buf, ofs);
 	ofs = read(wav_fd, buf, sizeof(int16_t)*AUDIO_BUF);
     }
     close(wav_fd);
@@ -66,18 +66,23 @@ int main(int argc, char *argv[]) {
         return -1;
     }
 
-    int fd;
+    int i2s_fd = i2s_dev->_open(i2s_dev, NULL, 16000, 2);
+    if (i2s_fd < 0) {
+	printf("Error opening I2S cahnnel");
+	return -1;
+    }
 
-    fd = open(SD0_WAV_PATH, O_RDONLY, 0);
-    if (fd >= 0) {
-	play_wav(fd, i2s_dev);
+    int wav_fd = open(SD0_WAV_PATH, O_RDONLY, 0);
+    if (wav_fd >= 0) {
+	play_wav(wav_fd, i2s_dev, i2s_fd);
 	return 0;
     }
 
     list_wav_dir();
-    fd = open(APP_WAV_PATH, O_RDONLY, 0);
-    if (fd >= 0)
-	play_wav(fd, i2s_dev);
+    wav_fd = open(APP_WAV_PATH, O_RDONLY, 0);
+    if (wav_fd >= 0)
+	play_wav(wav_fd, i2s_dev, i2s_fd);
 
+    i2s_dev->_close(i2s_dev, i2s_fd);
     return 0;
 }

@@ -19,9 +19,13 @@
 #include "badgevms/device.h"
 #include "driver/i2s_std.h"
 
+// maximum amount of channels we can open
+#define I2S_MAX_CHANNELS 16
+
 typedef struct {
     device_t device;
-    i2s_chan_handle_t channel;
+    // channel handle is a pointer, so we're using NULL as indication of empty entry in the channels table
+    i2s_chan_handle_t channels[I2S_MAX_CHANNELS];
 } i2s_device_t;
 
 device_t* i2s_create(char const* name);
