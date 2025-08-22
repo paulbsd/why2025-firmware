@@ -60,7 +60,7 @@ void play_wav(int wav_fd, device_t *i2s_dev) {
 
 int main(int argc, char *argv[]) {
     ssize_t cnt;
-    device_t *i2s_dev = device_get("I2S");
+    device_t *i2s_dev = device_get(DEVICE_AUDIO0);
     if (!i2s_dev) {
         printf("I2S not found\n");
         return -1;

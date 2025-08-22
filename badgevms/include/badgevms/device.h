@@ -26,6 +26,9 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 
+// TODO: other devices should have a define too
+#define DEVICE_AUDIO0 "AUDIO0"
+
 typedef enum {
     DEVICE_TYPE_BLOCK,
     DEVICE_TYPE_LCD,
@@ -36,7 +39,7 @@ typedef enum {
     DEVICE_TYPE_SOCKET,
     DEVICE_TYPE_FILESYSTEM,
     DEVICE_TYPE_GAS,
-    DEVICE_TYPE_I2S,
+    DEVICE_TYPE_AUDIO,
 } device_type_t;
 
 typedef enum { ORIENTATION_0, ORIENTATION_90, ORIENTATION_180, ORIENTATION_270 } orientation_t;

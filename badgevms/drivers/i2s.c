@@ -69,7 +69,7 @@ device_t *i2s_create(char const *name) {
     device_t	 *base_dev = (device_t*)dev;
 
     // base device initialization
-    base_dev->type = DEVICE_TYPE_I2S;
+    base_dev->type = DEVICE_TYPE_AUDIO;
     base_dev->_write = i2s_write;
     base_dev->_destroy = i2s_destroy;
 
