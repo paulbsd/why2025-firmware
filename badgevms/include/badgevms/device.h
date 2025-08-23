@@ -26,6 +26,9 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 
+// TODO: other devices should have a define too
+#define DEVICE_DEFAULT_AUDIO0 "AUDIO0"
+
 typedef enum {
     DEVICE_TYPE_BLOCK,
     DEVICE_TYPE_LCD,
@@ -36,6 +39,7 @@ typedef enum {
     DEVICE_TYPE_SOCKET,
     DEVICE_TYPE_FILESYSTEM,
     DEVICE_TYPE_GAS,
+    DEVICE_TYPE_AUDIO,
 } device_type_t;
 
 typedef enum { ORIENTATION_0, ORIENTATION_90, ORIENTATION_180, ORIENTATION_270 } orientation_t;
@@ -110,5 +114,9 @@ typedef struct {
     float (*_get_gas_resistance)(void *dev);
     float (*_get_humidity)(void *dev);
 } gas_device_t;
+
+// value for mode parameter in i2s audio device open method
+#define AUDIO_MODE_MONO   1
+#define AUDIO_MODE_STEREO 2
 
 device_t *device_get(char const *name);

@@ -1,0 +1,10 @@
+{
+    "unique_identifier": "audio_test",
+    "name": "audio_test",
+    "author": "Shmuma",
+    "version": "1",
+    "interpreter": "",
+    "metadata_file": "",
+    "binary_path": "audio_test.elf",
+    "source": 1
+}

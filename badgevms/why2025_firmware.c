@@ -31,6 +31,7 @@
 #include "drivers/bosch_bmi270.h"
 #include "drivers/bosch_bme690.h"
 #include "drivers/fatfs.h"
+#include "drivers/i2s.h"
 #include "drivers/socket.h"
 #include "drivers/st7703.h"
 #include "drivers/tca8418.h"
@@ -163,6 +164,11 @@ int app_main(void) {
     if (!device_register("ORIENTATION0", bosch_bmi270_sensor_create())) {
         ESP_LOGE(TAG, "Failed to initialize ORIENTATION0 driver");
         // invalidate_ota_partition();
+    }
+
+    if (!device_register(DEVICE_DEFAULT_AUDIO0, i2s_create(DEVICE_DEFAULT_AUDIO0))) {
+	ESP_LOGE(TAG, "Failed to initialize %s driver", DEVICE_DEFAULT_AUDIO0);
+	invalidate_ota_partition();
     }
 
     if (!device_register("GAS0", bosch_bme690_sensor_create())) {

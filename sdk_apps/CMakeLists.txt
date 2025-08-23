@@ -264,7 +264,7 @@ build_app(doomgeneric
 # Diagnostic apps
 #
 
-build_app(hardware_test
+build_app(hardware_test PREINSTALL
     SOURCES
      thirdparty/microui.c
      test_badge.c
@@ -360,6 +360,11 @@ build_app(thread_test
 build_app(wifi_test
     SOURCES
      wifi_test.c
+)
+
+build_app(audio_test PREINSTALL
+    SOURCES
+     main.c
 )
 
 get_property(SDK_APP_ELFS GLOBAL PROPERTY SDK_APP_ELFS)
