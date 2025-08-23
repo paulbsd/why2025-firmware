@@ -115,4 +115,8 @@ typedef struct {
     float (*_get_humidity)(void *dev);
 } gas_device_t;
 
+// value for mode parameter in i2s audio device open method
+#define AUDIO_MODE_MONO   1
+#define AUDIO_MODE_STEREO 2
+
 device_t *device_get(char const *name);

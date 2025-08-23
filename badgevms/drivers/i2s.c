@@ -38,6 +38,11 @@
 static ssize_t i2s_write(void *dev, int fd, void const *buf, size_t count) {
     i2s_device_t *i2s_dev = (i2s_device_t*)dev;
 
+    if (!buf) {
+	ESP_LOGW(TAG, "write: buffer is null");
+	return -1;
+    }
+
     if (!i2s_dev) {
 	ESP_LOGW(TAG, "write: Device was not initialized");
 	return 0;
@@ -84,11 +89,10 @@ static void i2s_destroy(void *dev) {
 
 
 // flags: sample in HZ (8000, 16000, 32000, 44000, 48000)
-// mode: I2S_SLOT_MODE_MONO | I2S_SLOT_MODE_STEREO
+// mode: AUDIO_MODE_MONO | AUDIO_MODE_STEREO
 int i2s_open(void *dev, path_t *path, int flags, mode_t mode) {
     i2s_device_t *i2s_dev = (i2s_device_t*)dev;
     int i2s_sample_hz = flags;
-    i2s_slot_mode_t i2s_slot_mode = mode;
 
     if (!i2s_dev) {
 	ESP_LOGW(TAG, "open: Device was not initialized");
@@ -109,10 +113,11 @@ int i2s_open(void *dev, path_t *path, int flags, mode_t mode) {
 	return -1;
     }
 
-    if (!(i2s_slot_mode == I2S_SLOT_MODE_MONO || i2s_slot_mode == I2S_SLOT_MODE_STEREO)) {
-	ESP_LOGW(TAG, "open: wrong mode value passed = %d", i2s_slot_mode);
+    if (!(mode == AUDIO_MODE_MONO || mode == AUDIO_MODE_STEREO)) {
+	ESP_LOGW(TAG, "open: wrong mode value passed = %d", mode);
 	return -1;
     }
+    i2s_slot_mode_t i2s_slot_mode = (mode == AUDIO_MODE_MONO) ? I2S_SLOT_MODE_MONO : I2S_SLOT_MODE_STEREO;
 
     if (i2s_sample_hz <= 0) {
 	ESP_LOGW(TAG, "open: wrong sample in Hz passed = %d", i2s_sample_hz);
