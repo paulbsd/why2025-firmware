@@ -43,24 +43,18 @@ static ssize_t i2s_write(void *dev, int fd, void const *buf, size_t count) {
 	return -1;
     }
 
-    if (!i2s_dev) {
+    if (!i2s_dev || !i2s_dev->channel) {
 	ESP_LOGW(TAG, "write: Device was not initialized");
 	return 0;
     }
 
-    if (fd >= I2S_MAX_CHANNELS) {
-	ESP_LOGW(TAG, "write: file descriptor is too large");
-	return 0;
-    }
-
-    i2s_chan_handle_t channel = i2s_dev->channels[fd];
-    if (!channel) {
+    if (fd != 0) {
 	ESP_LOGW(TAG, "write: file descriptor is wrong");
 	return 0;
     }
 
     size_t written = 0;
-    esp_err_t err = i2s_channel_write(channel, buf, count, &written, I2S_WRITE_TIMEOUT_MS);
+    esp_err_t err = i2s_channel_write(i2s_dev->channel, buf, count, &written, I2S_WRITE_TIMEOUT_MS);
     if (err != ESP_OK) {
 	ESP_LOGW(TAG, "write error: %s", esp_err_to_name(err));
 	return -1;
@@ -77,12 +71,10 @@ static void i2s_destroy(void *dev) {
 	return;
     }
 
-    for (int i = 0; i < I2S_MAX_CHANNELS; i++) {
-	if (i2s_dev->channels[i]) {
-	    i2s_channel_disable(i2s_dev->channels[i]);
-	    i2s_del_channel(i2s_dev->channels[i]);
-	    i2s_dev->channels[i] = NULL;
-	}
+    if (i2s_dev->channel) {
+        i2s_channel_disable(i2s_dev->channel);
+        i2s_del_channel(i2s_dev->channel);
+        i2s_dev->channel = NULL;
     }
     ESP_LOGW(TAG, "I2S device deinitialized");
 }
@@ -99,17 +91,8 @@ int i2s_open(void *dev, path_t *path, int flags, mode_t mode) {
 	return -1;
     }
 
-    // find available channel index -> our file discriptor
-    int fd = -1;
-    for (int i = 0; i < I2S_MAX_CHANNELS; i++) {
-	if (i2s_dev->channels[i] == NULL) {
-	    fd = i;
-	    break;
-	}
-    }
-
-    if (fd < 0) {
-	ESP_LOGW(TAG, "open: too many open channels (limit is %d)", I2S_MAX_CHANNELS);
+    if (i2s_dev->channel != NULL) {
+	ESP_LOGW(TAG, "open: device is already opened by another app");
 	return -1;
     }
 
@@ -164,9 +147,9 @@ int i2s_open(void *dev, path_t *path, int flags, mode_t mode) {
         i2s_del_channel(channel);
         return -1;
     }
-    i2s_dev->channels[fd] = channel;
-    ESP_LOGW(TAG, "Opened I2S channel %d in %d Hz, n_chan=%d, 16-bit mode", fd, i2s_sample_hz, mode);
-    return fd;
+    i2s_dev->channel = channel;
+    ESP_LOGW(TAG, "Opened I2S device in %d Hz, n_chan=%d, 16-bit mode", i2s_sample_hz, mode);
+    return 0;
 }
 
 
@@ -178,20 +161,19 @@ int i2s_close(void *dev, int fd) {
 	return -1;
     }
 
-    if (fd >= I2S_MAX_CHANNELS) {
-	ESP_LOGW(TAG, "close: file descriptor is too large");
+    if (i2s_dev->channel == NULL) {
+	ESP_LOGW(TAG, "close: device is already closed");
 	return -1;
     }
 
-    i2s_chan_handle_t channel = i2s_dev->channels[fd];
-    if (!channel) {
+    if (fd != 0) {
 	ESP_LOGW(TAG, "close: file descriptor is wrong");
 	return -1;
     }
 
-    i2s_channel_disable(channel);
-    i2s_del_channel(channel);
-    i2s_dev->channels[fd] = NULL;
+    i2s_channel_disable(i2s_dev->channel);
+    i2s_del_channel(i2s_dev->channel);
+    i2s_dev->channel = NULL;
     return 0;
 }
 
