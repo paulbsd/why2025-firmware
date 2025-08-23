@@ -27,7 +27,7 @@
 #include <sys/types.h>
 
 // TODO: other devices should have a define too
-#define DEVICE_AUDIO0 "AUDIO0"
+#define DEVICE_DEFAULT_AUDIO0 "AUDIO0"
 
 typedef enum {
     DEVICE_TYPE_BLOCK,

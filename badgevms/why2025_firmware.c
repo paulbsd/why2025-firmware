@@ -166,8 +166,8 @@ int app_main(void) {
         // invalidate_ota_partition();
     }
 
-    if (!device_register(DEVICE_AUDIO0, i2s_create(DEVICE_AUDIO0))) {
-	ESP_LOGE(TAG, "Failed to initialize %s driver", DEVICE_AUDIO0);
+    if (!device_register(DEVICE_DEFAULT_AUDIO0, i2s_create(DEVICE_DEFAULT_AUDIO0))) {
+	ESP_LOGE(TAG, "Failed to initialize %s driver", DEVICE_DEFAULT_AUDIO0);
 	invalidate_ota_partition();
     }
 
